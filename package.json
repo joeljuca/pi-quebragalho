@@ -1,0 +1,17 @@
+{
+  "name": "pi-quebragalho",
+  "version": "0.1.0",
+  "description": "pi extension for Quebra-Galho",
+  "type": "module",
+  "author": "Joel Jucá <joel@joeljuca.com> (https://joeljuca.com)",
+  "repository": "joeljuca/pi-quebragalho",
+  "homepage": "https://github.com/joeljuca/pi-quebragalho",
+  "bugs": "https://github.com/joeljuca/pi-quebragalho/issues",
+  "license": "Apache-2.0",
+  "keywords": [
+    "quebragalho",
+    "pi",
+    "pi-package",
+    "pi-extension"
+  ]
+}
