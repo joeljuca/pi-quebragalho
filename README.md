@@ -14,7 +14,7 @@
 - 🔄 **Auto-refresh** — model list updates when you open `/model` in pi
 - 🛠️ **Zero configuration** — just set your API key and go
 - 🔑 **Flexible credentials** — read your key from pi's `auth.json`, or set an environment variable
-- 💰 **Explicit costs** — pricing comes from the API's `pricing` field (per-million tokens), never guessed
+- 💰 **Explicit costs** — pricing comes from the API's `pricing` field (per-million tokens), never hardcoded
 - 🧠 **Reasoning effort mapping** — per-model `reasoning_efforts` published by the API map to pi's thinking levels
 - 🔌 **Multiple API formats** — supports Chat Completions, Responses, and Anthropic Messages APIs
 
@@ -79,7 +79,7 @@ Here's what the extension will do:
 1. It registers `quebragalho` as a model provider in pi
 1. It resolves your API key through pi's credential store: the `quebragalho` entry in `auth.json` first, `QUEBRAGALHO_API_KEY` as the fallback
 1. Fetches a fresh list of available models from the Quebra-Galho `/v1/models` endpoint
-1. Refresh the list of models when you `/model` or `/reload`
+1. Refresh the list of models when you open `/model` — a live fetch; `/reload` and pi startup restore the cached list first, then the next `/model` re-fetches
 1. Keeps only chat-usable models (`type` of `chat`, empty, or missing — `image`, `video`, and `decision` entries are skipped), requiring a usable `context_length`
 1. Maps each model's `capabilities`, `pricing`, and `reasoning_efforts` to pi's model metadata, thinking levels, and per-million token costs
 
