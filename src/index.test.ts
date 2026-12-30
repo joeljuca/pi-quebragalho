@@ -339,11 +339,42 @@ describe("refreshModels", () => {
     expect(model.name).toBe("qg-model-1");
   });
 
-  it("maps missing pricing to zero cost", async () => {
+  it("flags absent pricing as unknown instead of a silent $0", async () => {
     mockFetch({ data: [qgModel({ pricing: null })] });
     const { provider } = register();
     const [model] = await provider.refreshModels(refreshContext() as never);
     expect(model.cost).toEqual({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0 });
+    expect(model.label).toBe("price: unknown");
+  });
+
+  it("flags partial pricing while keeping the rates it does publish", async () => {
+    mockFetch({ data: [qgModel({ pricing: { input: "0.32" } })] });
+    const { provider } = register();
+    const [model] = await provider.refreshModels(refreshContext() as never);
+    expect(model.cost).toEqual({ input: 0.32, output: 0, cacheRead: 0, cacheWrite: 0 });
+    expect(model.label).toBe("price: unknown");
+  });
+
+  it("never reads BRL pricing as USD", async () => {
+    mockFetch({
+      data: [
+        qgModel({
+          pricing: { currency: "BRL", input: "1.73", output: "5.28", cached_input: "0.18" },
+        }),
+      ],
+    });
+    const { provider } = register();
+    const [model] = await provider.refreshModels(refreshContext() as never);
+    expect(model.cost).toEqual({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0 });
+    expect(model.label).toBe("price: unknown");
+  });
+
+  it("leaves complete USD pricing unlabeled", async () => {
+    mockFetch({ data: [qgModel()] });
+    const { provider } = register();
+    const [model] = await provider.refreshModels(refreshContext() as never);
+    expect(model.cost).toEqual({ input: 0.32, output: 0.97, cacheRead: 0.033, cacheWrite: 0 });
+    expect(model.label).toBeUndefined();
   });
 
   it("persists the mapped catalog for the offline restore pass", async () => {

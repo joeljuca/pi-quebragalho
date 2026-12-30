@@ -134,10 +134,11 @@ const DEFAULT_CONFIG = {
 
 const DEFAULT_BASE_URL = "https://api.quebragalho.dev/v1";
 
-/** Parses a Quebra-Galho pricing string ("0.32") into a number; invalid/missing → 0. */
-function num(value: unknown): number {
+/** Parses a Quebra-Galho pricing string ("0.32") into a number; invalid/missing → undefined. */
+function num(value: unknown): number | undefined {
+  if (value == null || value === "") return undefined;
   const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
 }
 
 /**
@@ -195,6 +196,18 @@ function toProviderModel(model: QuebraGalhoModel): ProviderModelConfig | undefin
       : contextWindow;
   const reasoning = model.capabilities?.reasoning === true || model.reasoning === true;
 
+  // pi's cost rates are USD per million and its schema has no currency field,
+  // so a BRL price would be silently read as USD. Only a complete USD price is
+  // trusted; anything else (missing, partial, non-USD) is dropped and the model
+  // is flagged instead.
+  const pricing = model.pricing;
+  const trusted = pricing != null && (pricing.currency == null || pricing.currency === "USD");
+  const input = trusted ? num(pricing.input) : undefined;
+  const output = trusted ? num(pricing.output) : undefined;
+  const cacheRead = trusted ? num(pricing.cached_input ?? pricing.input_cached) : undefined;
+  const hasUsablePrice = input != null && output != null && cacheRead != null;
+  if (!hasUsablePrice) debug("model %s has no usable USD price: %o", model.id, pricing);
+
   return {
     id: model.id,
     name: model.display_name ?? model.id,
@@ -206,12 +219,16 @@ function toProviderModel(model: QuebraGalhoModel): ProviderModelConfig | undefin
     // are per-million tokens too, so they map straight across. Flash-sale
     // (`offer`) discounts are not applied — the docs don't say whether the
     // published pricing already reflects them.
+    // pi's schema requires four numbers and has no "unknown" encoding, so an
+    // unusable price becomes zeros here — inert, never a claimed $0 price —
+    // and the label is what tells the user not to trust it.
     cost: {
-      input: num(model.pricing?.input),
-      output: num(model.pricing?.output),
-      cacheRead: num(model.pricing?.cached_input ?? model.pricing?.input_cached),
+      input: input ?? 0,
+      output: output ?? 0,
+      cacheRead: cacheRead ?? 0,
       cacheWrite: 0, // Quebra-Galho has no cache-write price
     },
+    ...(hasUsablePrice ? {} : { label: "price: unknown" }),
     compat: QG_COMPAT,
     ...(reasoning ? { thinkingLevelMap: buildThinkingLevelMap(model) } : {}),
   };
