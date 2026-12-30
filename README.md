@@ -1,7 +1,7 @@
 # pi-quebragalho
 
 [![npm](https://img.shields.io/npm/v/pi-quebragalho.svg?color=red&logo=npm)](https://www.npmjs.com/package/pi-quebragalho)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?logo=apache)](LICENSE)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?logo=apache)](https://www.apache.org/licenses/LICENSE-2.0)
 [![GitHub](https://img.shields.io/badge/joeljuca/pi--quebragalho-white?logo=github&logoColor=black)](https://github.com/joeljuca/pi-quebragalho)
 [![Codeberg](https://img.shields.io/badge/joeljuca/pi--quebragalho-blue?logo=codeberg&logoColor=white)](https://codeberg.org/joeljuca/pi-quebragalho)
 [![Author](https://img.shields.io/badge/joeljuca.com-white?logo=google-chrome)](https://joeljuca.com)
