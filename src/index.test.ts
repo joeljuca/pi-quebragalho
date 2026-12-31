@@ -20,20 +20,10 @@ function mockFetch(...responses: unknown[]) {
 }
 
 function mockPi() {
-  const handlers = new Map<string, (event: any, ctx: any) => any>();
   return {
-    on: vi.fn((event: string, handler: (event: any, ctx: any) => any) => {
-      handlers.set(event, handler);
-    }),
+    on: vi.fn(),
     registerProvider: vi.fn(),
-    async dispatchInput(event: any, ctx: any) {
-      return handlers.get("input")?.(event, ctx);
-    },
   };
-}
-
-function mockCtx() {
-  return { ui: { notify: vi.fn() } };
 }
 
 function refreshContext(overrides: Record<string, unknown> = {}) {
@@ -171,32 +161,6 @@ describe("createQuebraGalhoExtension", () => {
   it("throws on an invalid env apiFormat", () => {
     process.env.QUEBRAGALHO_API_FORMAT = "bogus";
     expect(() => register()).toThrow(/Invalid QUEBRAGALHO_API_FORMAT/);
-  });
-});
-
-describe("extension function", () => {
-  it("registers an input listener", () => {
-    const { pi } = register();
-    expect(pi.on).toHaveBeenCalledWith("input", expect.any(Function));
-  });
-
-  it("intercepts /login quebragalho with an API key notice", async () => {
-    const { pi } = register();
-    const ctx = mockCtx();
-    const result = await pi.dispatchInput({ text: "/login quebragalho" }, ctx);
-    expect(result).toEqual({ action: "handled" });
-    expect(ctx.ui.notify).toHaveBeenCalledTimes(1);
-    const message = ctx.ui.notify.mock.calls[0][0] as string;
-    expect(message).toContain("auth.json");
-    expect(message).toContain("API key");
-  });
-
-  it("continues for other input", async () => {
-    const { pi } = register();
-    const ctx = mockCtx();
-    const result = await pi.dispatchInput({ text: "/help" }, ctx);
-    expect(result).toEqual({ action: "continue" });
-    expect(ctx.ui.notify).not.toHaveBeenCalled();
   });
 });
 

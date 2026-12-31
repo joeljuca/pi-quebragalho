@@ -28,6 +28,10 @@ Templates:
 
 ## [Unreleased]
 
+### Changed
+
+- `/login quebragalho` now runs pi's built-in API-key login instead of showing a hand-edit-auth.json notice; pi prompts for the key and stores it itself
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

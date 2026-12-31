@@ -308,22 +308,9 @@ export function createQuebraGalhoExtension(config?: QuebraGalhoConfig) {
   );
 
   return function quebraGalhoExtension(pi: ExtensionAPI): void {
-    // Intercept /login quebragalho and show a notification
-    // instead of launching the default OAuth flow
-    pi.on("input", async (event, ctx) => {
-      if (event.text === "/login quebragalho") {
-        debug("/login quebragalho intercepted, showing API key notice");
-        ctx.ui.notify(
-          "Authentication is API key-only. Add a 'quebragalho' API key to auth.json " +
-            "(or set the QUEBRAGALHO_API_KEY environment variable). " +
-            "Get one at https://app.quebragalho.dev.",
-          "info",
-        );
-        return { action: "handled" };
-      }
-      return { action: "continue" };
-    });
-
+    // No input interception: pi's own /login <provider> flow prompts for an API
+    // key and stores it in auth.json for this provider (any provider with an
+    // apiKey config gets pi's built-in key prompt).
     pi.registerProvider("quebragalho", {
       name: "Quebra-Galho",
       baseUrl: providerBaseUrl,

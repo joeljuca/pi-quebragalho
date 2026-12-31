@@ -32,7 +32,9 @@ You'll need an API key to authenticate. Get one at [app.quebragalho.dev](https:/
 
 ### Option 1: pi's credential store (recommended)
 
-Add a `quebragalho` entry to your `auth.json` (usually `~/.pi/agent/auth.json`). If you keep secrets in a password manager, point `key` at a command prefixed with `!` and the key is resolved on demand instead of being written to disk in plain text:
+The easiest way: open pi and run `/login quebragalho`. pi prompts for the key and stores it in its credential store (`~/.pi/agent/auth.json`).
+
+You can also add the `quebragalho` entry by hand — useful for non-interactive setups. If you keep secrets in a password manager, point `key` at a command prefixed with `!` and the key is resolved on demand instead of being written to disk in plain text:
 
 ```json
 {
