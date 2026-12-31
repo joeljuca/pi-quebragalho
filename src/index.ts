@@ -226,7 +226,8 @@ function toProviderModel(model: QuebraGalhoModel): ProviderModelConfig | undefin
       input: input ?? 0,
       output: output ?? 0,
       cacheRead: cacheRead ?? 0,
-      cacheWrite: 0, // Quebra-Galho has no cache-write price
+      // QG publishes no cache-write price (pricing = input/output/cached_input only); cache writes are billed at the input rate
+      cacheWrite: input ?? 0,
     },
     ...(hasUsablePrice ? {} : { label: "price: unknown" }),
     compat: QG_COMPAT,

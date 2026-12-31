@@ -28,6 +28,10 @@ Templates:
 
 ## [Unreleased]
 
+### Fixed
+
+- Model costs: cache writes now priced at the input rate instead of $0 (QG publishes no separate cache-write price)
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

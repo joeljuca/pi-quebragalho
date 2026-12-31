@@ -218,6 +218,7 @@ describe("refreshModels", () => {
     mockFetch({ data: [qgModel()] });
     const { provider } = register();
     const [model] = await provider.refreshModels(refreshContext() as never);
+    expect(model.cost.cacheWrite).toBe(model.cost.input);
     expect(model).toEqual({
       id: "qg-model-1",
       name: "QG Model 1",
@@ -225,7 +226,7 @@ describe("refreshModels", () => {
       input: ["text"],
       contextWindow: 128000,
       maxTokens: 8192,
-      cost: { input: 0.32, output: 0.97, cacheRead: 0.033, cacheWrite: 0 },
+      cost: { input: 0.32, output: 0.97, cacheRead: 0.033, cacheWrite: 0.32 },
       compat: expect.objectContaining({
         supportsStore: false,
         supportsDeveloperRole: false,
@@ -351,7 +352,7 @@ describe("refreshModels", () => {
     mockFetch({ data: [qgModel({ pricing: { input: "0.32" } })] });
     const { provider } = register();
     const [model] = await provider.refreshModels(refreshContext() as never);
-    expect(model.cost).toEqual({ input: 0.32, output: 0, cacheRead: 0, cacheWrite: 0 });
+    expect(model.cost).toEqual({ input: 0.32, output: 0, cacheRead: 0, cacheWrite: 0.32 });
     expect(model.label).toBe("price: unknown");
   });
 
@@ -373,7 +374,7 @@ describe("refreshModels", () => {
     mockFetch({ data: [qgModel()] });
     const { provider } = register();
     const [model] = await provider.refreshModels(refreshContext() as never);
-    expect(model.cost).toEqual({ input: 0.32, output: 0.97, cacheRead: 0.033, cacheWrite: 0 });
+    expect(model.cost).toEqual({ input: 0.32, output: 0.97, cacheRead: 0.033, cacheWrite: 0.32 });
     expect(model.label).toBeUndefined();
   });
 
